@@ -69,6 +69,61 @@ function TarjetaKpi({ k }) {
   );
 }
 
+// Matriz de KPI del proyecto: pre-test (línea base), meta y post-test (valor del periodo elegido)
+function TablaPrePost({ indicadores, periodo }) {
+  const [copiado, setCopiado] = useState(false);
+  const signo = (k) => (k.mejor === 'menor' ? '≤' : '≥');
+  const variacion = (k) => {
+    if (k.variacion === null || k.variacion === undefined) return '—';
+    const u = k.unidad === '%' ? ' pp' : k.unidad === 'min' ? ' min' : ' días';
+    return `${k.variacion > 0 ? 'mejora ' : k.variacion < 0 ? 'empeora ' : 'igual '}${Math.abs(k.variacion)}${k.variacion ? u : ''}`;
+  };
+  const copiar = () => {
+    const filas = [['Sigla', 'Indicador', 'Fórmula', 'Pre-test', 'Meta', 'Post-test', '¿Cumple?'],
+      ...indicadores.map((k) => [k.sigla, k.nombre, k.formula, fmt(k.base, k.unidad), `${signo(k)} ${fmt(k.meta, k.unidad)}`,
+        fmt(k.valor, k.unidad), k.cumple === null ? 'Sin datos' : k.cumple ? 'Sí' : 'No'])];
+    navigator.clipboard?.writeText(filas.map((f) => f.join('\t')).join('\n')).then(() => { setCopiado(true); setTimeout(() => setCopiado(false), 2000); });
+  };
+  return (
+    <section className="tarjeta p-6">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="text-lg font-bold text-slate-900">Matriz de KPI: pre-test frente a post-test</h3>
+          <p className="text-sm text-slate-500">Post-test = valor del periodo elegido arriba ({periodo}). Pre-test = línea base medida antes del sistema.</p>
+        </div>
+        <button className="btn-secundario" onClick={copiar}>{copiado ? 'Copiado' : 'Copiar tabla'}</button>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[760px] text-left text-sm">
+          <thead>
+            <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
+              <th className="py-2 pr-3">KPI</th><th className="py-2 pr-3">Fórmula</th><th className="py-2 pr-3">Pre-test</th>
+              <th className="py-2 pr-3">Meta</th><th className="py-2 pr-3">Post-test</th><th className="py-2 pr-3">Variación</th><th className="py-2">¿Cumple?</th>
+            </tr>
+          </thead>
+          <tbody>
+            {indicadores.map((k) => (
+              <tr key={k.sigla} className="border-b border-slate-100 align-top last:border-0">
+                <td className="py-3 pr-3"><div className="font-semibold text-slate-900">{k.sigla}</div><div className="text-xs text-slate-500">{k.nombre}</div></td>
+                <td className="py-3 pr-3"><div className="font-mono text-[13px] text-slate-800">{k.formula}</div><div className="mt-0.5 max-w-xs text-xs text-slate-400">{k.siglas}</div></td>
+                <td className="py-3 pr-3 text-slate-700">{fmt(k.base, k.unidad)}</td>
+                <td className="py-3 pr-3 text-slate-700">{signo(k)} {fmt(k.meta, k.unidad)}</td>
+                <td className="py-3 pr-3 font-bold text-slate-900">{fmt(k.valor, k.unidad)}<div className="text-xs font-normal text-slate-400">{detalleKpi(k)}</div></td>
+                <td className="py-3 pr-3 text-slate-600">{variacion(k)}</td>
+                <td className="py-3">
+                  <span className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${k.cumple === null ? 'bg-slate-100 text-slate-500' : k.cumple ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>
+                    {k.cumple === null ? 'Sin datos' : k.cumple ? 'Sí' : 'No'}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
 // Evolución semanal del MTTR frente a la línea base y la meta
 function GraficoMttr({ datos, base, meta }) {
   const W = 760; const H = 300; const izq = 40; const der = 16; const arr = 26; const aba = 30;
@@ -222,6 +277,8 @@ function PanelGestion() {
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-5">
         {d.indicadores.map((k) => <TarjetaKpi key={k.sigla} k={k} />)}
       </div>
+
+      <TablaPrePost indicadores={d.indicadores} periodo={dias ? `últimos ${dias} días` : 'todo el historial'} />
 
       <AvisosInventario />
 

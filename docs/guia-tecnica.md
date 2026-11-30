@@ -179,7 +179,7 @@ Los cinco KPI de la matriz vigente (27/10/2026), con su línea base del pre-test
   marca, modelo, número de serie, estado y ubicación.
 - **PIR** (base 0 %, meta ≥ 95 %) = fallas recibidas por correo en el periodo que terminaron en un ticket con número,
   prioridad, SLA y fecha de cierre ÷ fallas recibidas por correo × 100. Los correos descartados con motivo no son fallas.
-- **DT** (base 97,1 %, meta ≥ 95 %) = equipos operativos ÷ equipos activos × 100. Activos = sin los dados de baja;
+- **DT** (base 97,1 %, meta ≥ 98 %, subida por la corrección del docente del 10/11/2026) = equipos operativos ÷ equipos activos × 100. Activos = sin los dados de baja;
   operativos = estado Operativo u Obsoleto (equipos que funcionan).
 
 Las líneas base se pueden cambiar con `LB_TRI`, `LB_TAI`, `LB_ICI`, `LB_PIR` y `LB_DT`. El cumplimiento del SLA y el

@@ -217,6 +217,12 @@ test('CP-28 Dashboard con los KPI vigentes: TRI, TAI, ICI, PIR y DT calculados d
 
   // líneas base del pre-test de la matriz de KPI
   assert.deepEqual([k.TRI.base, k.TAI.base, k.ICI.base, k.PIR.base, k.DT.base], [240, 10, 88.7, 0, 97.1]);
+  // metas del post-test (DT ≥ 98 % por la corrección del docente) y fórmula de cada KPI
+  assert.deepEqual([k.TRI.meta, k.TAI.meta, k.ICI.meta, k.PIR.meta, k.DT.meta], [45, 3, 98, 95, 98]);
+  for (const x of Object.values(k)) assert.ok(x.formula.startsWith(`${x.sigla} = `) && x.siglas);
+  // variación frente al pre-test: positiva cuando mejora
+  assert.equal(k.DT.variacion, Math.round((k.DT.valor - 97.1) * 10) / 10);
+  if (k.TRI.valor !== null) assert.equal(k.TRI.variacion, Math.round((240 - k.TRI.valor) * 10) / 10);
 
   // un equipo sin serie baja el ICI
   const tipo = (await query(`SELECT id FROM tipos_equipo WHERE nombre = 'Laptop'`)).rows[0].id;
