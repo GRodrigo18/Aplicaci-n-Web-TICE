@@ -7,14 +7,30 @@ const { sedeDeConsulta } = require('../lib/auth');
 const router = express.Router();
 
 const num = (v) => (v === undefined || v === '' ? null : Number(v));
-// Línea base (pre-test) y meta (post-test) de la matriz de KPI vigente (27/10/2026).
+// Línea base (pre-test) y meta (post-test) de la matriz de KPI vigente (corrección del docente del 10/11/2026:
+// meta de DT ≥ 98 %, porque la línea base ya era 97,1 %).
 // Las líneas base se pueden reemplazar desde el entorno (LB_TRI, LB_TAI, LB_ICI, LB_PIR, LB_DT).
 const KPI = {
-  TRI: { nombre: 'Tiempo de resolución de incidencias', unidad: 'min', base: num(process.env.LB_TRI) ?? 240, meta: 45, mejor: 'menor' },
-  TAI: { nombre: 'Tiempo de auditoría del inventario', unidad: 'días hábiles', base: num(process.env.LB_TAI) ?? 10, meta: 3, mejor: 'menor' },
-  ICI: { nombre: 'Completitud del inventario', unidad: '%', base: num(process.env.LB_ICI) ?? 88.7, meta: 98, mejor: 'mayor' },
-  PIR: { nombre: 'Incidencias registradas con ticket', unidad: '%', base: num(process.env.LB_PIR) ?? 0, meta: 95, mejor: 'mayor' },
-  DT: { nombre: 'Disponibilidad tecnológica', unidad: '%', base: num(process.env.LB_DT) ?? 97.1, meta: 95, mejor: 'mayor' },
+  TRI: {
+    nombre: 'Tiempo de resolución de incidencias', unidad: 'min', base: num(process.env.LB_TRI) ?? 240, meta: 45, mejor: 'menor',
+    formula: 'TRI = Σ TR ÷ NIS', siglas: 'TR: tiempo de resolución de cada incidencia (resolución − registro). NIS: n.° de incidencias solucionadas.',
+  },
+  TAI: {
+    nombre: 'Tiempo de auditoría del inventario', unidad: 'días hábiles', base: num(process.env.LB_TAI) ?? 10, meta: 3, mejor: 'menor',
+    formula: 'TAI = DF − DI + 1', siglas: 'DF: día de fin. DI: día de inicio de la auditoría.',
+  },
+  ICI: {
+    nombre: 'Completitud del inventario', unidad: '%', base: num(process.env.LB_ICI) ?? 88.7, meta: 98, mejor: 'mayor',
+    formula: 'ICI = (NRC ÷ NTR) × 100', siglas: 'NRC: n.° de registros completos. NTR: n.° total de registros.',
+  },
+  PIR: {
+    nombre: 'Incidencias registradas con ticket', unidad: '%', base: num(process.env.LB_PIR) ?? 0, meta: 95, mejor: 'mayor',
+    formula: 'PIR = (NIT ÷ NIP) × 100', siglas: 'NIT: n.° de incidencias con ticket. NIP: n.° de incidencias reportadas.',
+  },
+  DT: {
+    nombre: 'Disponibilidad tecnológica', unidad: '%', base: num(process.env.LB_DT) ?? 97.1, meta: 98, mejor: 'mayor',
+    formula: 'DT = (NEO ÷ NEA) × 100', siglas: 'NEO: n.° de equipos operativos. NEA: n.° de equipos activos.',
+  },
 };
 
 const redondear = (v, d = 1) => (v === null || v === undefined ? null : Math.round(Number(v) * 10 ** d) / 10 ** d);
@@ -129,7 +145,9 @@ router.get('/', h(async (req, res) => {
   const indicadores = Object.entries(KPI).map(([sigla, k]) => {
     const v = valores[sigla].valor;
     const cumple = v === null ? null : k.mejor === 'menor' ? v <= k.meta : v >= k.meta;
-    return { sigla, ...k, ...valores[sigla], cumple };
+    // variación del post-test frente al pre-test (positiva = mejora)
+    const variacion = v === null || k.base === null ? null : redondear(k.mejor === 'menor' ? k.base - v : v - k.base);
+    return { sigla, ...k, ...valores[sigla], cumple, variacion };
   });
 
   res.json({
