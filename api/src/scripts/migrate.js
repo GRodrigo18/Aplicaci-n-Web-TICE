@@ -6,11 +6,13 @@ const { pool } = require('../db');
 const SCHEMA = path.join(__dirname, '..', '..', 'db', 'schema.sql');
 const ESCALAMIENTO = path.join(__dirname, '..', '..', 'db', 'escalamiento.sql');
 const CONSOLIDACION = path.join(__dirname, '..', '..', 'db', 'consolidacion.sql');
+const SIMULACION = path.join(__dirname, '..', '..', 'db', 'simulacion.sql');
 
 // Cambios que se aplican después del esquema, en orden (cada archivo es idempotente)
 async function actualizar() {
   await pool.query(fs.readFileSync(ESCALAMIENTO, 'utf8'));
   await pool.query(fs.readFileSync(CONSOLIDACION, 'utf8'));
+  await pool.query(fs.readFileSync(SIMULACION, 'utf8'));
 }
 
 // Borra solo los objetos del sistema en el esquema public (vistas, tablas, secuencias y funciones), sin borrar

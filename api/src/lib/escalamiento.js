@@ -46,11 +46,11 @@ async function avisarNivel2(c, t, asunto, texto) {
   }
 }
 
-// Revisa los tickets abiertos: alerta al 75 % del SLA y escalamiento automático al vencer
+// Revisa los tickets abiertos (los de simulación no generan avisos reales): alerta al 75 % del SLA y escalamiento automático al vencer
 async function revisarSla() {
   const { rows } = await query(
     `SELECT i.id FROM incidencias i JOIN prioridades p ON p.codigo = i.prioridad
-      WHERE i.estado IN ('PENDIENTE', 'EN_PROCESO')
+      WHERE i.estado IN ('PENDIENTE', 'EN_PROCESO') AND NOT i.simulacion
         AND extract(epoch FROM (now() - i.fecha_registro)) / 60 >= p.sla_minutos * $1::numeric
         AND (i.alerta_sla_en IS NULL
              OR (i.nivel_escalamiento = 1 AND extract(epoch FROM (now() - i.fecha_registro)) / 60 > p.sla_minutos))`,
