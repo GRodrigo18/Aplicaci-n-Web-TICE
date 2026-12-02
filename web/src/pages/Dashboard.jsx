@@ -9,7 +9,6 @@ import { useSesion } from '../sesion.jsx';
 import { Aviso, Avatar, COLOR_PRIORIDAD, NIVELES, hace } from '../components/ui.jsx';
 import { describir } from '../components/describir.js';
 import AvisosInventario from '../components/AvisosInventario.jsx';
-import Simulacion from '../components/Simulacion.jsx';
 import PanelOperativo from './PanelOperativo.jsx';
 
 const ICONOS_KPI = { TRI: Timer, TAI: ClipboardCheck, ICI: Boxes, PIR: ShieldCheck, DT: Activity };
@@ -251,7 +250,6 @@ function PanelGestion() {
 
   return (
     <div className="space-y-6">
-      <Simulacion />
       <section className="tarjeta relative overflow-hidden p-7 sm:p-9">
         <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-[38rem] rounded-full bg-gradient-to-r from-marca-200/40 via-cyan-100/40 to-pink-100/40 blur-3xl" />
         <div className="relative flex flex-wrap items-center justify-between gap-6">
