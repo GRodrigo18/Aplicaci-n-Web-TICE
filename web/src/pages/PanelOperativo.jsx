@@ -8,7 +8,6 @@ import { useSesion } from '../sesion.jsx';
 import { Anillo, Aviso, IconoTipo, Insignia, hace, insigniaEquipo } from '../components/ui.jsx';
 import { NuevoTicket, Sla } from './MesaAyuda.jsx';
 import AvisosInventario from '../components/AvisosInventario.jsx';
-import Simulacion from '../components/Simulacion.jsx';
 
 function Cabecera({ icono: Icono, titulo, sub, a, texto = 'Ver todo' }) {
   return (
@@ -59,7 +58,6 @@ export default function PanelOperativo() {
 
   return (
     <div className="space-y-6">
-      <Simulacion />
       <section className="tarjeta relative overflow-hidden p-6 sm:p-8">
         <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-[38rem] rounded-full bg-gradient-to-r from-marca-200/40 via-cyan-100/40 to-pink-100/40 blur-3xl" />
         <div className="relative flex flex-wrap items-center justify-between gap-5">

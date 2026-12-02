@@ -8,6 +8,7 @@ const notificaciones = require('./lib/notificaciones');
 const escalamiento = require('./lib/escalamiento');
 const { actualizarDemo } = require('./scripts/seed');
 const { instalarDesdeEntorno } = require('./scripts/instalar');
+const simulacion = require('./lib/simulacion');
 
 // El puerto se abre antes de preparar la base: con una base remota (por ejemplo Supabase) crear las tablas y
 // cargar la demostración puede tardar más de lo que el servicio de despliegue espera para ver el puerto abierto.
@@ -19,11 +20,27 @@ servidor.use((req, res, next) => {
 });
 servidor.use(crearApp());
 
+async function prepararSimulacion() {
+  const modo = (process.env.SIMULACION || '').toLowerCase();
+  const { cargada } = await simulacion.conteos();
+  if (modo === 'retirar') {
+    if (cargada) console.log('Simulación retirada', await simulacion.retirar(null));
+    return;
+  }
+  if (modo === 'no' || cargada) return;
+  const { rows: [y] } = await pool.query(`SELECT count(*)::int AS n FROM logs_auditoria WHERE accion = 'CARGA_SIMULACION'`);
+  if (y.n) return; // ya se cargó y se retiró: no se vuelve a cargar sola
+  console.log('Simulación cargada', await simulacion.cargar(null));
+}
+
 async function preparar() {
   await migrar();
   // con las cuentas reales en el entorno no se usa la demostración
   if (process.env.CORREO_JEFE && process.env.CORREO_TICE) await instalarDesdeEntorno();
   else if (config.datosDemo && (await actualizarDemo())) console.log('Datos de demostración cargados');
+  // Datos de la presentación: se cargan solos UNA vez (marcados con simulacion = TRUE).
+  // SIMULACION=retirar en el entorno los borra al arrancar; SIMULACION=no evita cargarlos.
+  await prepararSimulacion().catch((err) => console.error('Simulación:', err.message));
   notificaciones.iniciarProceso();
   escalamiento.iniciarRevision(config.escalamientoIntervaloMs);
   estado.listo = true;

@@ -151,7 +151,7 @@ async function cargar(usuario) {
       await c.query(
         `INSERT INTO equipos (sede_id, codigo, tipo_id, marca, modelo, serie, fecha_adquisicion, estado, ubicacion, observaciones,
                               propiedad, qr_token, ultima_verificacion, simulacion)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,'OPERATIVO',$8,'Equipo de simulación (se retira con la simulación)','PROPIO',$9,$10,TRUE)`,
+         VALUES ($1,$2,$3,$4,$5,$6,$7,'OPERATIVO',$8,NULL,'PROPIO',$9,$10,TRUE)`,
         [sedeId, codigo, idTipo(tipo), marca, modelo, i < incompletos ? null : `SIM${crypto.randomBytes(4).toString('hex').toUpperCase()}`,
           `202${4 + (i % 3)}-0${1 + (i % 9)}-15`, ambiente, crypto.randomBytes(12).toString('hex'), ultimaAuditoria]);
     }
@@ -276,7 +276,7 @@ async function cargar(usuario) {
     // ---------- 4) Avisos al solicitante (acuse y resolución), como SIMULADO: no se envían
     const avisos = [];
     for (const t of creados) {
-      avisos.push([t.id, t.solicitante_correo, `[${t.numero}] Recibimos su reporte: ${t.asunto}`, 'Acuse de recibo del ticket (simulación).', t.fecha_registro]);
+      avisos.push([t.id, t.solicitante_correo, `[${t.numero}] Recibimos su reporte: ${t.asunto}`, 'Registramos su reporte. Le avisaremos por este medio cada vez que cambie el estado.', t.fecha_registro]);
       if (t.fecha_resolucion) avisos.push([t.id, t.solicitante_correo, `[${t.numero}] Su ticket pasó a Resuelto`, `Solución aplicada:\n${t.solucion}`, t.fecha_resolucion]);
     }
     await c.query(
