@@ -55,6 +55,7 @@ function crearApp() {
   app.use('/api/incidencias', require('./routes/incidencias'));
   app.use('/api/correos', correos);
   app.use('/api/dashboard', require('./routes/dashboard'));
+  app.use('/api/simulacion', require('./routes/simulacion'));
   app.use('/api/bitacora', soloDirector, require('./routes/bitacora'));
   app.use('/api/basedatos', soloDirector, require('./routes/basedatos'));
 

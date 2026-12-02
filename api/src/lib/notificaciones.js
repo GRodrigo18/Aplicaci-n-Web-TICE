@@ -6,6 +6,11 @@ const { query } = require('../db');
 
 const ESTADOS = { PENDIENTE: 'Pendiente', EN_PROCESO: 'En proceso', RESUELTO: 'Resuelto', CERRADO: 'Cerrado' };
 
+// Los avisos de un ticket de simulación no se envían: quedan como SIMULADO y se retiran con la simulación
+const INSERTAR = `INSERT INTO notificaciones (incidencia_id, destinatario, asunto, cuerpo, estado, simulacion)
+  SELECT $1, $2, $3, $4, CASE WHEN sim THEN 'SIMULADO' ELSE 'PENDIENTE' END, sim
+    FROM (SELECT coalesce((SELECT simulacion FROM incidencias WHERE id = $1::int), FALSE) AS sim) x`;
+
 async function encolar(c, ticket, tipo) {
   let asunto;
   let cuerpo;
@@ -25,14 +30,14 @@ async function encolar(c, ticket, tipo) {
       + '\nÁrea TICE';
   }
   await c.query(
-    'INSERT INTO notificaciones (incidencia_id, destinatario, asunto, cuerpo) VALUES ($1,$2,$3,$4)',
+    INSERTAR,
     [ticket.id, ticket.solicitante_correo, asunto, cuerpo]);
 }
 
 // Aviso interno (nivel 2 de escalamiento) o al solicitante con un texto propio
 async function encolarInterno(c, incidenciaId, destinatario, asunto, cuerpo) {
   await c.query(
-    'INSERT INTO notificaciones (incidencia_id, destinatario, asunto, cuerpo) VALUES ($1,$2,$3,$4)',
+    INSERTAR,
     [incidenciaId, destinatario, asunto, cuerpo]);
 }
 
